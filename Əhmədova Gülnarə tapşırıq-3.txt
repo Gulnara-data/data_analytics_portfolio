@@ -1,0 +1,145 @@
+--1.EMPLOYEES cədvəlində əməkdaşların employee_id, first_name, last_name, email və salary məlumatlarını ekrana çıxarın. 
+--  first_name, last_name sütunlarının dəyərləri böyük hərflərlə email sütunun dəyərləri isə ilk simvol böyük qalan 
+--  simvollar isə balaca hərflərlə əks olunsun. 
+
+SELECT
+employee_id,
+upper(first_name) as FIRST_NAME,
+upper(last_name)as last_name,
+lower(email) as email,
+salary
+from hr.employees
+-----------------------------------------------------------------------------------------------------------------------------
+--2.COUNTRIES cədvəlinin bütün sütunlarının məlumatlarını ekrana çıxarın. country_id sütunun dəyərləri balaca hərflərlə əks 
+--  olunsun. 
+
+select
+lower(COUNTRY_ID) as COUNTRY_ID,
+COUNTRY_NAME,
+REGION_ID
+from hr.COUNTRIES
+
+----------------------------------------------------------------------------------------------------------------------------------
+
+--3.EMPLOYEES cədvəlində əməkdaşların employee_id, first_name, last_name, email və salary məlumatlarını ekrana çıxarın. 
+--  first_name və last_name sütunlarının dəyərləri aralarında bir boşluq(probel) ilə birləşdirilərək əks olunsun.
+SELECT
+EMPLOYEE_ID,
+concat(FIRST_NAME,' '||LAST_NAME),
+EMAIL,
+SALARY
+ from hr.EMPLOYEES
+----------------------------------------------------------------------------------------------------------------------------------
+
+ --4.EMPLOYEES cədvəlində first_name, last_name, email, salary və phone_number sütunlarının birlikdə simvollarının sayı 
+--  40 -dan böyük olan əməkdaşların məlumatlarını ekrana çıxarın.  
+SELECT
+FIRST_NAME||LAST_NAME ||email||salary||phone_number
+from hr.EMPLOYEES
+where length(FIRST_NAME||LAST_NAME ||email||salary||phone_number)>40
+
+------------------------------------------------------------------------------------------------------------------------------
+--5.EMPLOYEES cədvəlində first_name sütununun dəyərinin uzunluğunu 
+--40 simvol olmaqla sağ tərəfə '*', last_name sütununun  dəyərinin uzunluğunu 30 simvol olmaqla sol tərəfə '*' simvollarını əlavə edin.
+SELECT
+rpad(FIRST_NAME,40,'*') as FIRST_NAME,
+lpad(LAST_NAME,30,'*') as LAST_NAME
+from hr.EMPLOYEES
+--------------------------------------------------------------------------------------------------------------------------------------
+
+--6.EMPLOYEES cədvəlində phone_number sütununun dəyərlərinin 
+--içərisində olan '.' -i '-' -ilə əvəz edin. 
+SELECT
+replace(phone_number,'.','-') as phone_number
+from hr.EMPLOYEES
+---------------------------------------------------------------------------------------------------------------------------------
+--7.EMPLOYEES cədvəlində job_id sütununun dəyərlərinin içərisində ilk üç simvolu 
+--nəzərə almadan digər qalan hissəsi  'CLERK' və 'MAN' dəyərlərinə malik olan məlumatları ekrana çıxaran sorğu yazın. 
+SELECT
+substr( JOB_ID,4)
+from hr.employees
+where substr( JOB_ID,4) like 'CLERK' or substr( JOB_ID,4) like 'MAN'
+
+-----------------------------------------------------------------------------------------------------------------------------------------
+ --8.EMPLOYEES cədvəlində phone_number sütununun əvəlində və sonunda olan 5,6 və 9 rəqəmlərini kəsərək kənarlaşdırın(sorğuda   üç sütun olacaq).  
+ SELECT
+ trim(both '5' from phone_number ) as trim_5,
+  trim(both '6' from phone_number ) as trim_6,
+   trim(both '9' from phone_number ) as trim_9
+ from hr.employees
+-----------------------------------------------------------------------------------------------------------------------------------------------
+-- 9. EMPLOYEES cədvəlində first_name və last_name sütunlarının uzunluqları eyni olan məlumatları   ekrana çıxardın. 
+select 
+FIRST_NAME,
+length(FIRST_NAME),
+LAST_NAME,
+length(LAST_NAME)
+from hr.employees
+where length(FIRST_NAME)=length(LAST_NAME)
+------------------------------------------------------------------------------------------------------------------------------------------------
+    
+     -- 10. EMPLOYEES cədvəlində commission_pct sütunun dəyərləri NULL deyilsə 'Dəyər NULL deyil' yox   əgər dəyər NULL -sa  'Dəyər NULL -dur' ekrana çıxartsın
+
+     select
+     COMMISSION_PCT,
+     case when COMMISSION_PCT is not  null then 'Dəyər NULL deyil'
+     else 'Dəyər NULL'
+     end as vergi
+     from hr.employees
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+
+-- 11. EMPLOYEES cədvəlində job_id sütununda olan dəyərlərdən IT_PROG dəyəri olduqda ekrana Programmer, AD_PRES olduqda ekrana President, SA_MAN olduqda ekrana Sales Manager yerdə qalan
+ --dəyərlər üçün isə Digər məlumatlarını ekrana  çıxardan sorğunu yazın. 
+ select 
+JOB_ID,
+CASE WHEN JOB_ID='IT_PROG' THEN 'Programmer'
+     WHEN JOB_ID='AD_PRES' THEN 'President'
+     WHEN JOB_ID='SA_MAN'  THEN 'Sales Manager'
+else 'Digər'
+end as melumat
+ from hr.employees
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+-- 12. Adında "s" hərfi (“s” hərfinin böyük və kiçik hərf olsada yoxlamada
+ --iştirak etsin), soyadının ikinci simvolu isə balaca "t" hərfi olan əməkdaşların adadını, soyadını, əmək haqqı   və işə qəbul tarixi haqqında məlumatları ekrana çıxardan sorğunu yazın (like -dan istifadə etmədən).  
+ select
+ upper(first_name),
+ instr (upper(first_name),'S')>0,
+ lower(LAST_NAME),
+ instr(lower(last_name),'t')=2,
+ salary,
+ HIRE_DATE
+ from hr.employees
+ where instr(lower(last_name),'t')=2 and   instr (upper(first_name),'S')>0
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+
+-- 13. Ad və soyadın ümumi uzunluğu 15 simvoldan çox olan əməkdaşların adını, soyadını və bundan başqa formal adını ekrana çıxarmaq lazımdır. Formal ad adın ilk simvolu və bir boşluq sonra 
+--soyadın ilk 14 simvolunun birləşdirilməsindən   yaradılır.
+
+ SELECT
+ FIRST_NAME||''||LAST_NAME as ad_soyad,
+ length(FIRST_NAME||''||LAST_NAME)>15,
+ substr(FIRST_NAME,1,1)||' '||substr(lpad(LAST_NAME,14,'*'),1,14) as formal_ad
+ from hr.employees
+  where  length(FIRST_NAME||''||LAST_NAME)>15
+
+---------------------------------------------------------------------------------------------------------------------------------------------------
+
+-- 14. first_name sütununda iki və ya daha çox sayda "a"(“a” hərfinin böyük və kiçik hərf olsada yoxlamada iştirak etsin) olan əməkdaşların məlumatlarını göstərin.
+
+     select 
+ first_name,                                                              
+  instr (lower(first_name),'a',1,1),                                           
+    instr (lower(first_name),'a',1,2)
+ from hr.employees 
+ where  instr (lower(first_name),'a',1,2)>0
+------------------------------------------------------
+
+    select                                                            QEYD
+*                                                         (BÜTÜN MƏLUMATLARI GÖSTƏRMƏK ÜÇÜN)
+ from hr.employees 
+ where  instr (lower(first_name),'a',1,2)>0
+      
